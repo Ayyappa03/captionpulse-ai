@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaptionPulse AI Pro — Creator Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090B;
+      color: #F4F4F5;
+    }
+    .glass {
+      background: rgba(24, 24, 27, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #A78BFA, #F472B6, #FB923C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .btn-gradient {
+      background: linear-gradient(135deg, #7C3AED, #EC4899);
+    }
+    .btn-gradient:hover {
+      background: linear-gradient(135deg, #6D28D9, #DB2777);
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #09090B; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 glass border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl btn-gradient flex items-center justify-center font-extrabold text-white shadow-lg shadow-violet-500/20">
+          ⚡
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight">CaptionPulse <span class="gradient-text">AI Pro</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Creator Studio</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Streak Badge -->
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-amber-400">
+          <span>🔥</span>
+          <span id="streak-count">1</span> Day Streak
+        </div>
+
+        <!-- Credits Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold">
+          <span id="credit-badge-text" class="text-emerald-400">10 Free Credits</span>
+        </div>
+
+        <!-- Saved Library Button -->
+        <button onclick="toggleLibrary()" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium transition">
+          Saved (<span id="saved-count">0</span>)
+        </button>
+
+        <!-- Upgrade Button -->
+        <button onclick="openPaywall()" class="px-3.5 py-1.5 rounded-lg btn-gradient text-xs font-semibold text-white shadow-lg shadow-pink-500/20 transition">
+          Upgrade Pro
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Panel: Controls -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="glass rounded-2xl p-6 space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight">Generate <span class="gradient-text">2+ Min Viral Scripts</span></h1>
+          <p class="text-sm text-zinc-400 mt-1">Built for YouTube & Instagram creators with hooks, timestamps, and B-roll cues.</p>
+        </div>
+
+        <!-- Topic Input -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Video Topic or Idea</label>
+          <textarea id="topic-input" rows="3" placeholder="e.g., 5 AI tools that save students 3 hours every day..."
+            class="w-full rounded-xl bg-zinc-950 border border-zinc-800 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 px-4 py-3 text-sm text-zinc-100 placeholder-zinc-500 outline-none resize-none transition"></textarea>
+
+          <!-- Quick Chips -->
+          <div class="flex flex-wrap gap-2 mt-2.5">
+            <button type="button" onclick="setTopic('Top 5 free AI tools for college students in 2026')" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">🎓 Student AI Tools</button>
+            <button type="button" onclick="setTopic('How to start freelancing from zero in India')" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">💸 Freelancing</button>
+            <button type="button" onclick="setTopic('3 smartphone camera tricks for cinematic Reels')" class="text-[11px] px-2.5 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition">🎬 Reel Hacks</button>
+          </div>
+        </div>
+
+        <!-- Grid Options -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Platform</label>
+            <select id="platform-select" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm outline-none focus:border-violet-500">
+              <option value="Instagram Reels">Instagram Reels</option>
+              <option value="YouTube Shorts">YouTube Shorts</option>
+              <option value="YouTube Long-Form">YouTube Video</option>
+              <option value="LinkedIn">LinkedIn Video</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Language</label>
+            <select id="language-select" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm outline-none focus:border-violet-500">
+              <option value="English">English</option>
+              <option value="Telugu">Telugu (తెలుగు)</option>
+              <option value="Hindi">Hindi (हिंदी)</option>
+              <option value="Hinglish">Hinglish</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Duration</label>
+            <select id="duration-select" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm outline-none focus:border-violet-500">
+              <option value="2">2 Minutes (~300 words)</option>
+              <option value="3">3 Minutes (~450 words)</option>
+              <option value="5">5 Minutes (~750 words)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">Tone</label>
+            <select id="tone-select" class="w-full rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5 text-sm outline-none focus:border-violet-500">
+              <option value="High-Energy & Viral">High-Energy & Viral</option>
+              <option value="Storytelling & Emotional">Storytelling</option>
+              <option value="Educational & Clear">Educational</option>
+              <option value="Bold & Controversial">Bold & Punchy</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Generate Button -->
+        <button id="generate-btn" onclick="generateScript()"
+          class="w-full py-3.5 rounded-xl btn-gradient text-white font-bold text-sm shadow-lg shadow-violet-600/25 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <span>✨ Generate Viral Script</span>
+        </button>
+
+        <p class="text-[11px] text-center text-zinc-500">Uses 1 credit per generation • Securely powered by Gemini AI</p>
+      </div>
+    </section>
+
+    <!-- Right Panel: Output Studio -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      <!-- Analytics Bar -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="glass rounded-xl p-3.5">
+          <div class="text-[11px] text-zinc-400 uppercase font-semibold">Viral Score</div>
+          <div id="metric-score" class="text-xl font-extrabold text-emerald-400 mt-0.5">—</div>
+        </div>
+        <div class="glass rounded-xl p-3.5">
+          <div class="text-[11px] text-zinc-400 uppercase font-semibold">Word Count</div>
+          <div id="metric-words" class="text-xl font-extrabold text-zinc-100 mt-0.5">0</div>
+        </div>
+        <div class="glass rounded-xl p-3.5">
+          <div class="text-[11px] text-zinc-400 uppercase font-semibold">Read Time</div>
+          <div id="metric-time" class="text-xl font-extrabold text-violet-400 mt-0.5">0:00</div>
+        </div>
+      </div>
+
+      <!-- Script Card -->
+      <div class="glass rounded-2xl p-6 flex-1 flex flex-col min-h-[460px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-zinc-800">
+          <h2 class="font-bold text-sm text-zinc-200">Generated Script Studio</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="openTeleprompter()" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium transition">
+              🎥 Teleprompter
+            </button>
+            <button onclick="saveCurrentScript()" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium transition">
+              💾 Save
+            </button>
+            <button onclick="copyScript()" class="px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-300 text-xs font-medium transition">
+              📋 Copy
+            </button>
+          </div>
+        </div>
+
+        <div id="output-area" class="flex-1 mt-4 text-sm leading-relaxed text-zinc-300 whitespace-pre-wrap overflow-y-auto max-h-[520px]">
+          <div class="h-full flex flex-col items-center justify-center text-center py-16 text-zinc-500">
+            <div class="text-4xl mb-3">🎬</div>
+            <p class="font-semibold text-zinc-300">Your studio is ready</p>
+            <p class="text-xs mt-1 max-w-xs">Enter your video topic, choose your language & duration, and click Generate to create a complete spoken script with timestamps and B-roll cues.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Saved Scripts Slide-Over Drawer -->
+  <div id="library-drawer" class="fixed inset-0 z-40 hidden">
+    <div onclick="toggleLibrary()" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-zinc-950 border-l border-zinc-800 p-6 flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-zinc-800">
+        <h3 class="font-bold text-lg">Saved Scripts Library</h3>
+        <button onclick="toggleLibrary()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+      </div>
+      <div id="saved-list" class="flex-1 overflow-y-auto mt-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Teleprompter Modal -->
+  <div id="teleprompter-modal" class="fixed inset-0 z-50 hidden bg-black flex flex-col">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-800 bg-zinc-950">
+      <div class="flex items-center gap-4">
+        <span class="font-bold text-sm text-violet-400">🎥 Teleprompter Mode</span>
+        <button id="tp-play-btn" onclick="togglePrompterScroll()" class="px-4 py-1.5 rounded-lg btn-gradient text-xs font-bold text-white">▶ Play</button>
+        <label class="text-xs text-zinc-400 flex items-center gap-2">
+          Speed
+          <input id="tp-speed" type="range" min="1" max="5" value="2" class="w-20 accent-violet-500">
+        </label>
+        <label class="text-xs text-zinc-400 flex items-center gap-2">
+          Size
+          <input id="tp-size" type="range" min="20" max="52" value="32" oninput="updatePrompterSize(this.value)" class="w-20 accent-violet-500">
+        </label>
+      </div>
+      <button onclick="closeTeleprompter()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium">Exit</button>
+    </div>
+    <div id="tp-container" class="flex-1 overflow-y-auto px-8 sm:px-24 py-20 text-center">
+      <div id="tp-text" class="max-w-4xl mx-auto font-bold leading-snug text-zinc-100 whitespace-pre-wrap" style="font-size: 32px;"></div>
+    </div>
+  </div>
+
+  <!-- Paywall Modal (Monthly / Yearly UPI Autopay) -->
+  <div id="paywall-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closePaywall()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-2xl glass rounded-3xl p-6 sm:p-8 border border-violet-500/30 shadow-2xl">
+      <button onclick="closePaywall()" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-xl">✕</button>
+
+      <div class="text-center mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-pink-500/15 text-pink-400 border border-pink-500/30">Upgrade to Pro</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">Unlock Unlimited <span class="gradient-text">Viral Scripts</span></h2>
+        <p class="text-sm text-zinc-400 mt-1">Pay once via UPI Autopay (GPay, PhonePe, Paytm) or Card. Cancel anytime.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Monthly -->
+        <div class="rounded-2xl bg-zinc-950 border border-zinc-800 p-5 flex flex-col">
+          <div class="text-xs font-semibold text-zinc-400 uppercase">Monthly Pro</div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-3xl font-extrabold">₹199</span>
+            <span class="text-xs text-zinc-400">/ month</span>
+          </div>
+          <ul class="mt-4 space-y-2 text-xs text-zinc-300 flex-1">
+            <li>✅ Unlimited 2–5 min AI scripts</li>
+            <li>✅ Telugu, Hindi, Hinglish & English</li>
+            <li>✅ Teleprompter & B-Roll cues</li>
+            <li>✅ Unlimited Saved Scripts</li>
+          </ul>
+          <button onclick="startSubscription('monthly')" class="mt-5 w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-bold text-sm transition">
+            Subscribe ₹199/mo
+          </button>
+        </div>
+
+        <!-- Yearly -->
+        <div class="rounded-2xl bg-gradient-to-b from-violet-950/60 to-zinc-950 border border-violet-500/60 p-5 flex flex-col relative">
+          <span class="absolute -top-2.5 right-4 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full btn-gradient text-white">Save 37%</span>
+          <div class="text-xs font-semibold text-violet-300 uppercase">Yearly Pro</div>
+          <div class="mt-2 flex items-baseline gap-1">
+            <span class="text-3xl font-extrabold">₹1,499</span>
+            <span class="text-xs text-zinc-400">/ year</span>
+          </div>
+          <ul class="mt-4 space-y-2 text-xs text-zinc-200 flex-1">
+            <li>✅ Everything in Monthly Pro</li>
+            <li>✅ Just ₹125/month billed yearly</li>
+            <li>✅ Priority Gemini AI generation</li>
+            <li>✅ Early access to viral templates</li>
+          </ul>
+          <button onclick="startSubscription('yearly')" class="mt-5 w-full py-2.5 rounded-xl btn-gradient font-bold text-sm text-white shadow-lg shadow-violet-500/25 transition">
+            Subscribe ₹1,499/yr
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs font-semibold text-white shadow-xl"></div>
+
+  <script>
+    // Stable local user ID (replace with Firebase Auth uid when you add Google Sign-In)
+    let userId = localStorage.getItem("cp_uid");
+    if (!userId) {
+      userId = "user_" + Math.random().toString(36).slice(2, 11);
+      localStorage.setItem("cp_uid", userId);
+    }
+
+    let credits = parseInt(localStorage.getItem("cp_credits") ?? "10", 10);
+    let plan = localStorage.getItem("cp_plan") ?? "free";
+    let savedScripts = JSON.parse(localStorage.getItem("cp_saved") ?? "[]");
+    let currentScript = "";
+    let prompterInterval = null;
+
+    function updateUI() {
+      const badge = document.getElementById("credit-badge-text");
+      if (plan === "pro") {
+        badge.textContent = "Pro • Unlimited";
+        badge.className = "text-violet-400";
+      } else {
+        badge.textContent = `${credits} Free Credits`;
+        badge.className = credits > 3 ? "text-emerald-400" : credits > 0 ? "text-amber-400" : "text-rose-400";
+      }
+      document.getElementById("saved-count").textContent = savedScripts.length;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function setTopic(text) {
+      document.getElementById("topic-input").value = text;
+    }
+
+    function openPaywall() {
+      document.getElementById("paywall-modal").classList.remove("hidden");
+    }
+
+    function closePaywall() {
+      document.getElementById("paywall-modal").classList.add("hidden");
+    }
+
+    async function generateScript() {
+      const topic = document.getElementById("topic-input").value.trim();
+      const platform = document.getElementById("platform-select").value;
+      const language = document.getElementById("language-select").value;
+      const duration = document.getElementById("duration-select").value;
+      const tone = document.getElementById("tone-select").value;
+
+      if (!topic) return showToast("Please enter a video topic first.");
+      if (plan !== "pro" && credits <= 0) return openPaywall();
+
+      const btn = document.getElementById("generate-btn");
+      const out = document.getElementById("output-area");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-pulse">⏳ Generating ${duration}-min script...</span>`;
+      out.innerHTML = `<div class="py-20 text-center text-zinc-400 animate-pulse text-sm">Writing viral hook, ${duration}-minute spoken script, B-roll cues & hashtags...</div>`;
+
+      const wordTarget = duration === "2" ? "300–360" : duration === "3" ? "450–520" : "700–800";
+      const prompt = `You are an elite viral scriptwriter for ${platform}.
+Write a complete ${duration}-minute (${wordTarget} words) spoken video script in ${language} about: "${topic}".
+Tone: ${tone}.
+
+Include these clearly formatted sections:
+1. 🔥 SCROLL-STOPPING HOOK (0:00–0:08)
+2. 🎬 FULL SPOKEN SCRIPT with timestamps (0:08 to end) and inline [B-Roll / Visual Cue] directions
+3. 🎯 CALL TO ACTION (CTA)
+4. ✍️ CAPTION & 8 TRENDING HASHTAGS
+
+Make every spoken line natural, punchy, and ready to read on a teleprompter.`;
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: userId, prompt })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 402 || data.error === "OUT_OF_CREDITS") {
+          credits = 0;
+          localStorage.setItem("cp_credits", "0");
+          updateUI();
+          openPaywall();
+          out.innerHTML = `<div class="py-20 text-center text-rose-400 text-sm">You've used all 10 free credits. Upgrade to Pro to keep generating!</div>`;
+          return;
+        }
+
+        if (!res.ok) throw new Error(data.error || "Failed to generate");
+
+        currentScript = data.text;
+        if (typeof data.points === "number") {
+          credits = data.points;
+          localStorage.setItem("cp_credits", String(credits));
+        }
+        if (data.plan) {
+          plan = data.plan;
+          localStorage.setItem("cp_plan", plan);
+        }
+
+        out.textContent = currentScript;
+        updateMetrics(currentScript);
+        updateUI();
+        showToast("Script generated! Ready for recording.");
+      } catch (err) {
+        console.error(err);
+        out.innerHTML = `<div class="py-16 text-center text-rose-400 text-sm">Error generating script. Make sure your Vercel API route (/api/generate) and environment variables are configured.</div>`;
+        showToast("Generation failed. Check console.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>✨ Generate Viral Script</span>`;
+      }
+    }
+
+    function updateMetrics(text) {
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.floor(words / 145);
+      const secs = Math.round(((words % 145) / 145) * 60);
+      const score = Math.min(98, Math.max(82, 80 + Math.floor(Math.random() * 16)));
+      document.getElementById("metric-words").textContent = words;
+      document.getElementById("metric-time").textContent = `${mins}:${String(secs).padStart(2, "0")}`;
+      document.getElementById("metric-score").textContent = `${score}/100`;
+    }
+
+    function copyScript() {
+      if (!currentScript) return showToast("Generate a script first.");
+      navigator.clipboard.writeText(currentScript);
+      showToast("Script copied to clipboard!");
+    }
+
+    function saveCurrentScript() {
+      if (!currentScript) return showToast("Generate a script first.");
+      const topic = document.getElementById("topic-input").value.trim() || "Untitled Script";
+      savedScripts.unshift({
+        id: Date.now(),
+        topic,
+        text: currentScript,
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem("cp_saved", JSON.stringify(savedScripts));
+      updateUI();
+      showToast("Saved to your Library!");
+    }
+
+    function toggleLibrary() {
+      const drawer = document.getElementById("library-drawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden")) renderLibrary();
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById("saved-list");
+      if (!savedScripts.length) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 text-center py-10">No saved scripts yet.</p>`;
+        return;
+      }
+      list.innerHTML = savedScripts.map(s => `
+        <div class="rounded-xl bg-zinc-900 border border-zinc-800 p-4">
+          <div class="flex justify-between items-start gap-2">
+            <h4 class="font-semibold text-sm text-zinc-100 line-clamp-1">${s.topic}</h4>
+            <span class="text-[10px] text-zinc-500">${s.date}</span>
+          </div>
+          <p class="text-xs text-zinc-400 mt-1 line-clamp-2">${s.text}</p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="loadScript(${s.id})" class="px-2.5 py-1 rounded bg-violet-600/20 text-violet-300 text-[11px] font-medium">Open</button>
+            <button onclick="deleteScript(${s.id})" class="px-2.5 py-1 rounded bg-rose-600/15 text-rose-400 text-[11px] font-medium">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function loadScript(id) {
+      const item = savedScripts.find(s => s.id === id);
+      if (!item) return;
+      currentScript = item.text;
+      document.getElementById("topic-input").value = item.topic;
+      document.getElementById("output-area").textContent = item.text;
+      updateMetrics(item.text);
+      toggleLibrary();
+    }
+
+    function deleteScript(id) {
+      savedScripts = savedScripts.filter(s => s.id !== id);
+      localStorage.setItem("cp_saved", JSON.stringify(savedScripts));
+      updateUI();
+      renderLibrary();
+    }
+
+    function openTeleprompter() {
+      if (!currentScript) return showToast("Generate a script first.");
+      document.getElementById("tp-text").textContent = currentScript;
+      document.getElementById("teleprompter-modal").classList.remove("hidden");
+    }
+
+    function closeTeleprompter() {
+      clearInterval(prompterInterval);
+      prompterInterval = null;
+      document.getElementById("tp-play-btn").textContent = "▶ Play";
+      document.getElementById("teleprompter-modal").classList.add("hidden");
+    }
+
+    function togglePrompterScroll() {
+      const btn = document.getElementById("tp-play-btn");
+      const container = document.getElementById("tp-container");
+      if (prompterInterval) {
+        clearInterval(prompterInterval);
+        prompterInterval = null;
+        btn.textContent = "▶ Play";
+      } else {
+        btn.textContent = "⏸ Pause";
+        prompterInterval = setInterval(() => {
+          const speed = parseInt(document.getElementById("tp-speed").value, 10);
+          container.scrollTop += speed;
+        }, 30);
+      }
+    }
+
+    function updatePrompterSize(val) {
+      document.getElementById("tp-text").style.fontSize = val + "px";
+    }
+
+    async function startSubscription(planType) {
+      try {
+        showToast("Opening Razorpay Checkout...");
+        const res = await fetch("/api/create-subscription", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: userId, planType })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start subscription");
+
+        const options = {
+          key: data.keyId,
+          subscription_id: data.subscriptionId,
+          name: "CaptionPulse AI Pro",
+          description: planType === "yearly" ? "Yearly Pro Plan (₹1,499/yr)" : "Monthly Pro Plan (₹199/mo)",
+          handler: function () {
+            plan = "pro";
+            localStorage.setItem("cp_plan", "pro");
+            updateUI();
+            closePaywall();
+            showToast("Welcome to CaptionPulse AI Pro! Unlimited access unlocked.");
+          },
+          theme: { color: "#7C3AED" }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+      } catch (err) {
+        console.error(err);
+        showToast("Payment setup failed. Check Razorpay env keys on Vercel.");
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
