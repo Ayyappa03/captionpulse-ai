@@ -1,13 +1,14 @@
 import { GoogleGenAI } from "@google/genai";
-import admin from "firebase-admin";
+import { initializeApp, cert, getApps } from "firebase-admin/app";
+import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
-if (!admin.apps.length) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
+if (!getApps().length) {
+  initializeApp({
+    credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))
   });
 }
 
-const db = admin.firestore();
+const db = getFirestore();
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export default async function handler(req, res) {
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
     const userData = userSnap.exists ? userSnap.data() : { points: 10, plan: "free" };
 
     if (!userSnap.exists) {
-      await userRef.set({ points: 10, plan: "free", createdAt: admin.firestore.FieldValue.serverTimestamp() });
+      await userRef.set({ points: 10, plan: "free", createdAt: FieldValue.serverTimestamp() });
     }
 
     if (userData.plan !== "pro" && userData.points <= 0) {
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
     // 3. Deduct 1 credit atomically if on Free plan
     let remainingPoints = userData.points;
     if (userData.plan !== "pro") {
-      await userRef.update({ points: admin.firestore.FieldValue.increment(-1) });
+      await userRef.update({ points: FieldValue.increment(-1) });
       remainingPoints = userData.points - 1;
     }
 
